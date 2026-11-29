@@ -1,7 +1,9 @@
 `EHS COMPUTER SCIENCE HONORS SOCIETY BUILD DIVISION`
 # TEAM 9
 
-# Static Photo Generator
+# Foreground Remover (fgremover)
+
+Software that deletes the uninteresting moving parts of a video to keep only the background.
 
 ## Project Overview
 

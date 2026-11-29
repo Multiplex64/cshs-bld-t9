@@ -1,3 +1,5 @@
+# THIS FOLDER IS A COLLECTION OF OLD PROTOTYPES USED DURING DEVELOPMENT
+
 # Read Carfully Before Creating Files
 
 All prototype designs should be stored INSIDE THIS FOLDER.
