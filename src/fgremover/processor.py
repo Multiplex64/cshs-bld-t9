@@ -10,5 +10,15 @@ def process_frames(
     frames: NDArray[numpy.uint8], function: Callable
 ) -> NDArray[numpy.uint8]:
     """
+    Takes a (frames,height,width,3) numpy array
+    it should be rearranged into something similar to (pixels,frame,3)
+    so the 'function' callable can be used to apply an affect on each pixel.
+
+    This callable should take in an input similar to 
+    ((r,g,b),(r,g,b),(r,g,b),(r,g,b)) [in a numpy array for efficiency]
+    where each list item is a corresponding pixel from each frame.
+    the callable should output a single 1d (r,g,b) array
+    which sould be converted to a (height,width,3) array.
+
     TODO: Apply the function callable to each pixel
     """
