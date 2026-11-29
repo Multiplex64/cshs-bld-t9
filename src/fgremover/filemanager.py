@@ -1,10 +1,13 @@
 # Module for importing and exporting files to and from the module
 
+import logging
 import os
 from pathlib import Path
 
 import cv2
 import numpy
+
+logger = logging.getLogger(__name__)
 
 
 def verify_image(input_path: os.PathLike) -> bool:
@@ -57,10 +60,21 @@ def open_file(input_path: os.PathLike) -> numpy.typing.NDArray:
             f"Expected a file but got a directory or other path: {full_path}"
         )
 
+    if verify_image(path):
+        """
+        TODO: process the image and return a numpy array (1,height,width,3)
+        """
+    elif verify_video(path):
+        """
+        TODO: process the video and return a numpy array (frames,height,width,3)
+        """
+    else:
+        raise ValueError(f"Given file is neither a video nor an image: {full_path}")
+
 
 def open_path(input_path: os.PathLike) -> numpy.typing.NDArray:
     """
-    Opens either an image, an animated image, a video, or a folder of these
+    Opens either an image, a video, or a folder of these
     Returns a numpy array of the size (frames,height,width,3)
 
     Since this uses opencv, it should be in the format of BGR
@@ -68,12 +82,19 @@ def open_path(input_path: os.PathLike) -> numpy.typing.NDArray:
     path = Path(input_path)
     full_path = path.resolve()
     if path.is_dir():
-        files = [f for f in path.iterdir()]
+        files = [f for f in path.iterdir() if f.is_file()]
         output = []
+        # Open a collection of files in the given directory
         for file in files:
-            output.append(open_file(file))
+            try:
+                output.append(open_file(file))
+            except (IsADirectoryError, ValueError) as e:
+                logger.warning(f"{e}")
+        if len(output) == 0:
+            raise FileNotFoundError(f"No valid files found: {full_path}")
         return numpy.concatenate(output)
     elif path.is_file():
+        # Open a singular image/video file
         return open_file(path)
     elif path.exists():
         raise ValueError(
