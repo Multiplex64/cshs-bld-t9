@@ -18,9 +18,9 @@ def verify_image(input_path: os.PathLike) -> bool:
     path = Path(input_path)
     if not path.is_file():
         return False
-    if not cv2.haveImageReader(path):
+    if not cv2.haveImageReader(str(path)):
         return False
-    img = cv2.imread(path)
+    img = cv2.imread(str(path))
     return img is not None and img.size > 0
 
 
@@ -31,7 +31,7 @@ def verify_video(input_path: os.PathLike) -> bool:
     path = Path(input_path)
     if not path.is_file():
         return False
-    cap = cv2.VideoCapture(path)
+    cap = cv2.VideoCapture(str(path))
     try:
         # 2. Verify the container/codec opened
         if not cap.isOpened():
@@ -85,7 +85,7 @@ def open_path(input_path: str | os.PathLike) -> NDArray:
     path = Path(input_path)
     full_path = path.resolve()
     if path.is_dir():
-        files = [f for f in path.iterdir() if f.is_file()]
+        files = [f for f in sorted(path.iterdir()) if f.is_file()]
         output = []
         # Open a collection of files in the given directory
         for file in files:
@@ -98,10 +98,10 @@ def open_path(input_path: str | os.PathLike) -> NDArray:
             raise FileNotFoundError(f"No valid files found: {full_path}")
         try:
             return numpy.concatenate(output)
-        except ValueError:
+        except ValueError as e:
             raise ValueError(
-                f"FIles could not be combined. This is most likely caused by mismatched dimensions or formats in this folder: {full_path}"
-            )
+                f"Files could not be combined. This is most likely caused by mismatched dimensions or formats in this folder: {full_path}"
+            ) from e
     elif path.is_file():
         # Open a singular image/video file
         return open_file(path)
