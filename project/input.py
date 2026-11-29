@@ -128,4 +128,4 @@ def open_image(file_path: str, limit=50) -> list:
 
 
 if __name__ == "__main__":
-    open_image("./test-images/set1/")
+    open_image("./test-images/set2/")
