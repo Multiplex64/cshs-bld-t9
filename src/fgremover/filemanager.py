@@ -75,10 +75,12 @@ def open_file(input_path: str | os.PathLike) -> NDArray:
 
 def open_path(input_path: str | os.PathLike) -> NDArray:
     """
-    Opens either an image, a video, or a folder of these
-    Returns a numpy array of the size (frames,height,width,3)
+    Opens either an image, a video, or a folder of these,
+    returns a numpy array of the size (frames,height,width,3)
 
-    Since this uses opencv, it should be in the format of BGR
+    Since this uses opencv, it should be in the format of BGR.
+
+    Should return a ValueError if a folder is given and the images have different dimensions.
     """
     path = Path(input_path)
     full_path = path.resolve()
@@ -91,9 +93,15 @@ def open_path(input_path: str | os.PathLike) -> NDArray:
                 output.append(open_file(file))
             except (IsADirectoryError, ValueError) as e:
                 logger.warning(f"{e}")
+
         if len(output) == 0:
             raise FileNotFoundError(f"No valid files found: {full_path}")
-        return numpy.concatenate(output)
+        try:
+            return numpy.concatenate(output)
+        except ValueError:
+            raise ValueError(
+                f"FIles could not be combined. This is most likely caused by mismatched dimensions or formats in this folder: {full_path}"
+            )
     elif path.is_file():
         # Open a singular image/video file
         return open_file(path)
