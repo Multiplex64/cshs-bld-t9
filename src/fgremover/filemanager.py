@@ -8,12 +8,12 @@ import cv2
 import numpy
 from numpy.typing import NDArray
 
-__all__ = ["open_file", "open_path"]
+__all__ = ["load_file", "load_path"]
 
 logger = logging.getLogger(__name__)
 
 
-def load_image(input_path: str | os.PathLike) -> NDArray | None:
+def load_image(input_path: str | os.PathLike) -> NDArray[numpy.uint8] | None:
     """
     Verifies whether an image file can be processed by cv2,
     if so it gets the data and returns it as a numpy array
@@ -24,10 +24,10 @@ def load_image(input_path: str | os.PathLike) -> NDArray | None:
     img = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if img is None or img.size == 0:
         return None
-    return numpy.expand_dims(img, axis=0)
+    return numpy.expand_dims(img, axis=0).astype(numpy.uint8, copy=False)
 
 
-def load_video(input_path: str | os.PathLike) -> NDArray | None:
+def load_video(input_path: str | os.PathLike) -> NDArray[numpy.uint8] | None:
     """
     Verifies whether a video file can be processed by cv2,
     if so it gets the data and returns it as a numpy array
@@ -54,7 +54,7 @@ def load_video(input_path: str | os.PathLike) -> NDArray | None:
     return numpy.stack(frames, axis=0)
 
 
-def open_file(input_path: str | os.PathLike) -> NDArray:
+def load_file(input_path: str | os.PathLike) -> NDArray[numpy.uint8]:
     """
     Opens a singular file and processes it
     Returns a numpy array of the size (frames,height,width,3)
@@ -77,24 +77,28 @@ def open_file(input_path: str | os.PathLike) -> NDArray:
     raise ValueError(f"Given file is neither a video nor an image: {full_path}")
 
 
-def open_path(input_path: str | os.PathLike) -> NDArray:
+def load_path(input_path: str | os.PathLike) -> NDArray[numpy.uint8]:
     """
     Opens either an image, a video, or a folder of these,
     returns a numpy array of the size (frames,height,width,3)
 
     Since this uses opencv, it should be in the format of BGR.
 
-    Should return a ValueError if a folder is given and the images have different dimensions.
+    Raises a ValueError if a folder is given and the images have different dimensions.
     """
     path = Path(input_path)
     full_path = path.resolve()
     if path.is_dir():
-        files = [f for f in sorted(path.iterdir()) if f.is_file()]
+        files = [
+            f
+            for f in sorted(path.iterdir())
+            if f.is_file() and not f.name.startswith(".")
+        ]
         output = []
         # Open a collection of files in the given directory
         for file in files:
             try:
-                output.append(open_file(file))
+                output.append(load_file(file))
             except (IsADirectoryError, ValueError) as e:
                 logger.warning(f"{e}")
 
@@ -108,7 +112,7 @@ def open_path(input_path: str | os.PathLike) -> NDArray:
             ) from e
     elif path.is_file():
         # Open a singular image/video file
-        return open_file(path)
+        return load_file(path)
     elif path.exists():
         raise ValueError(
             f"Expected a regular file or directory, got special file: {full_path}"
