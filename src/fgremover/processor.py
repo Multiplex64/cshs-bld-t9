@@ -6,7 +6,7 @@ import numpy
 from numpy.typing import NDArray
 
 
-def process_frames(
+def process_frames_custom(
     frames: NDArray[numpy.uint8], function: Callable
 ) -> NDArray[numpy.uint8]:
     """

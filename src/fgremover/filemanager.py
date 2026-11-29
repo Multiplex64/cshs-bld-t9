@@ -119,3 +119,12 @@ def load_path(input_path: str | os.PathLike) -> NDArray[numpy.uint8]:
         )
     else:
         raise FileNotFoundError(f"No file or directory found: {full_path}")
+
+
+def export_file(data: NDArray[numpy.uint8], input_path: str | os.PathLike) -> None:
+    """
+    Takes the processed array create by the processor and puts it into a file
+    Input array is formatted like (height,width,3) representing a singular output image/frame
+    This function puts that data into a file on the user's computer
+    """
+    path = Path(input_path)
