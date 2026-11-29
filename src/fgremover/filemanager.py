@@ -19,6 +19,7 @@ def verify_image(input_path: os.PathLike) -> bool:
     img = cv2.imread(path)
     return img is not None and img.size > 0
 
+
 def verify_video(input_path: os.PathLike) -> bool:
     """
     Verifies whether a video file can be processed by cv2
@@ -39,20 +40,41 @@ def verify_video(input_path: os.PathLike) -> bool:
         # Always release the file handle
         cap.release()
 
-def open_frames(input_path: os.PathLike):
+
+def open_file(input_path: os.PathLike) -> numpy.typing.NDArray:
+    """
+    Opens a singular file and processes it
+    Returns a numpy array of the size (frames,height,width,3)
+
+    Since this uses opencv, it should be in the format of BGR
+    """
+    path = Path(input_path)
+    full_path = path.resolve()
+    if not path.exists:
+        raise FileNotFoundError(f"No file found: {full_path}")
+    if not path.is_file():
+        raise IsADirectoryError(
+            f"Expected a file but got a directory or other path: {full_path}"
+        )
+
+
+def open_path(input_path: os.PathLike) -> numpy.typing.NDArray:
     """
     Opens either an image, an animated image, a video, or a folder of these
     Returns a numpy array of the size (frames,height,width,3)
+
+    Since this uses opencv, it should be in the format of BGR
     """
     path = Path(input_path)
     full_path = path.resolve()
     if path.is_dir():
-        """
-
-        """
+        files = [f for f in path.iterdir()]
+        output = []
+        for file in files:
+            output.append(open_file(file))
+        return numpy.concatenate(output)
     elif path.is_file():
-        """
-        """
+        return open_file(path)
     elif path.exists():
         raise ValueError(
             f"Expected a regular file or directory, got special file: {full_path}"
