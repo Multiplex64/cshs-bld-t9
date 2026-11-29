@@ -141,7 +141,7 @@ def processor_mean(input: tuple[tuple, ...]) -> tuple:
     output = [0, 0, 0]
     for pixel in input:
         for i, color in enumerate(pixel):
-            output[i] += color
+            output[i] += int(color)  # Cast to Python int to prevent uint8 overflow
     return tuple(value / len(input) for value in output)
 
 
@@ -169,4 +169,4 @@ output = process_image(dataset, processor_mean)
 result_uint8 = output.astype(numpy.uint8)
 
 img = Image.fromarray(result_uint8, mode="RGB")
-img.save("output.png")
+img.save("./result.png")
