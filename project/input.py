@@ -5,6 +5,7 @@ from pathlib import Path
 
 import cv2
 import numpy
+import random
 from PIL import Image, UnidentifiedImageError
 
 
@@ -59,6 +60,7 @@ def open_image(file_path, limit=50) -> list:
             expected_size = img.size
             expected_format = img.format
         for file in files:
+            # Iterate through files and check for inconsistencied
             with Image.open(file) as img:
                 if img.format != expected_format:
                     raise ValueError(
@@ -74,13 +76,18 @@ def open_image(file_path, limit=50) -> list:
                         f"but {file.resolve()} is {img.size[0]}x{img.size[1]}."
                         "There may be other mismatches in this set, please verify."
                     )
+        if len(files) > limit:
+            files = random.sample(files, limit)
         """
-        # TODO: Select images up to the limit
+        TODO: Convert all images in the files list into 3 dimensional numpy arrays (x,y,color) and add to frames list
+        for file in files:
+            pass
         """
     elif path.is_file():
         if is_video_mime(file_path):
             """
-            TODO: Open the video and extract frames
+            TODO: Open the video and extract frames (cap at the limit amount, space out the frames if limited)
+            TODO: Convert selected frames into 3d numpy lists and add to frames list
             """
         else:
             raise ValueError(
