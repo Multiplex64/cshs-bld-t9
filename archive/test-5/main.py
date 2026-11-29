@@ -164,7 +164,7 @@ def process_image(
     return numpy.array(processed_pixels, dtype=frames[0].dtype).reshape(original_shape)
 
 
-dataset = open_image("./test-images/set2/")
+dataset = open_image("./tests/data/set2/")
 output = process_image(dataset, processor_mean)
 result_uint8 = output.astype(numpy.uint8)
 

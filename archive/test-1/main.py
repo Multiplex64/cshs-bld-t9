@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-image_dir = Path(__file__).resolve().parent.parent.parent / "test-images" / "set1"
+image_dir = Path(__file__).resolve().parent.parent.parent / "tests/data" / "set1"
 extensions = {".jpg", ".jpeg", ".png", ".bmp"}
 
 
