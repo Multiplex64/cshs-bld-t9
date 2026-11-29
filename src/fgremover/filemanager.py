@@ -8,41 +8,50 @@ import cv2
 import numpy
 from numpy.typing import NDArray
 
+__all__ = ["open_file", "open_path"]
+
 logger = logging.getLogger(__name__)
 
 
-def verify_image(input_path: os.PathLike) -> bool:
+def load_image(input_path: str | os.PathLike) -> NDArray | None:
     """
-    Verifies whether an image file can be processed by cv2
+    Verifies whether an image file can be processed by cv2,
+    if so it gets the data and returns it as a numpy array
+    """
+    path = Path(input_path)
+    if not path.is_file() or not cv2.haveImageReader(str(path)):
+        return None
+    img = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    if img is None or img.size == 0:
+        return None
+    return numpy.expand_dims(img, axis=0)
+
+
+def load_video(input_path: str | os.PathLike) -> NDArray | None:
+    """
+    Verifies whether a video file can be processed by cv2,
+    if so it gets the data and returns it as a numpy array
     """
     path = Path(input_path)
     if not path.is_file():
-        return False
-    if not cv2.haveImageReader(str(path)):
-        return False
-    img = cv2.imread(str(path))
-    return img is not None and img.size > 0
-
-
-def verify_video(input_path: os.PathLike) -> bool:
-    """
-    Verifies whether a video file can be processed by cv2
-    """
-    path = Path(input_path)
-    if not path.is_file():
-        return False
+        return None
     cap = cv2.VideoCapture(str(path))
+    frames: list[NDArray] = []
     try:
-        # 2. Verify the container/codec opened
         if not cap.isOpened():
-            return False
-
-        # 3. Verify at least one frame can actually be decoded
-        ret, frame = cap.read()
-        return ret and frame is not None and frame.size > 0
+            return None
+        while True:
+            ret, frame = cap.read()
+            if not ret:
+                break
+            if frame is not None and frame.size > 0:
+                frames.append(frame)
     finally:
-        # Always release the file handle
         cap.release()
+
+    if not frames:
+        return None
+    return numpy.stack(frames, axis=0)
 
 
 def open_file(input_path: str | os.PathLike) -> NDArray:
@@ -61,16 +70,11 @@ def open_file(input_path: str | os.PathLike) -> NDArray:
             f"Expected a file but got a directory or other path: {full_path}"
         )
 
-    if verify_image(path):
-        """
-        TODO: process the image and return a numpy array (1,height,width,3)
-        """
-    elif verify_video(path):
-        """
-        TODO: process the video and return a numpy array (frames,height,width,3)
-        """
-    else:
-        raise ValueError(f"Given file is neither a video nor an image: {full_path}")
+    if (image_data := load_image(path)) is not None:
+        return image_data
+    if (video_data := load_video(path)) is not None:
+        return video_data
+    raise ValueError(f"Given file is neither a video nor an image: {full_path}")
 
 
 def open_path(input_path: str | os.PathLike) -> NDArray:
