@@ -49,7 +49,37 @@ def open_image(file_path, limit=50) -> list:
     """
 
     frames = []
-
+    path = Path(file_path)
+    full_path = path.resolve()
+    # Open the file/video with PIL or cv2
+    if path.is_dir():
+        # Put all valid files into list
+        files = [f for f in path.iterdir() if is_valid_image(f)]
+        with Image.open(files[0]) as img:
+            expected_size = img.size
+            expected_format = img.format
+        for file in files:
+            with Image.open(file) as img:
+                if img.format != expected_format:
+                    raise ValueError("Format of files do not match")
+                if img.size != expected_size:
+                    raise ValueError("Dimensions of files do not match")
+        """
+        # TODO: Select images up to the limit
+        """
+    elif path.is_file():
+        if is_video_mime(file_path):
+            """
+            TODO: Open the video and extract frames
+            """
+        else:
+            raise ValueError(
+                f"Path '{full_path}' is detected to be a file but is not a video."
+            )
+    elif path.exists():
+        raise ValueError(f"Path '{full_path}' exists but is invalid.")
+    else:
+        raise FileNotFoundError(f"Path '{full_path}' does not exist")
 
     return frames
 
