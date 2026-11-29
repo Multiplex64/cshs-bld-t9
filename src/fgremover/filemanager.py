@@ -51,7 +51,7 @@ def load_video(input_path: str | os.PathLike) -> NDArray[numpy.uint8] | None:
 
     if not frames:
         return None
-    return numpy.stack(frames, axis=0)
+    return numpy.stack(frames, axis=0).astype(numpy.uint8, copy=False)
 
 
 def load_file(input_path: str | os.PathLike) -> NDArray[numpy.uint8]:
