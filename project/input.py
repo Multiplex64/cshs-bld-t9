@@ -61,7 +61,8 @@ def open_image(file_path: str, limit=50) -> list:
     but for a video it should space out the selected frames for a better sample.
 
     This function should return a collection of frames from the data.
-
+    The output is a list where each item is a 3d numpy array representing each frame.
+    This array should be in the size (height, width, 3) where the last dimension is RGB.
     """
 
     frames = []
