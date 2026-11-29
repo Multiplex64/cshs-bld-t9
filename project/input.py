@@ -1,11 +1,11 @@
 # Python module for loading the files
 # Should accept a folder of files or a video and return as a numpy array
 import mimetypes
+import random
 from pathlib import Path
 
 import cv2
 import numpy
-import random
 from PIL import Image, UnidentifiedImageError
 
 
