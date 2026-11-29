@@ -1,5 +1,9 @@
 # TODOs for this project
 
+## Right Now
+- Make bugfixes and optimizations, clean up code
+- Potentially switch fully from PIL/pillow to opencv-python for optimization
+
 ## Make a framework to power the system
 
 - Create an engine with numpy and pillow that can be used to gather a series of frames and apply a function to each pixel
