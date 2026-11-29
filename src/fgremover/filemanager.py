@@ -6,6 +6,7 @@ from pathlib import Path
 
 import cv2
 import numpy
+from numpy.typing import NDArray
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +45,7 @@ def verify_video(input_path: os.PathLike) -> bool:
         cap.release()
 
 
-def open_file(input_path: os.PathLike) -> numpy.typing.NDArray:
+def open_file(input_path: str | os.PathLike) -> NDArray:
     """
     Opens a singular file and processes it
     Returns a numpy array of the size (frames,height,width,3)
@@ -53,7 +54,7 @@ def open_file(input_path: os.PathLike) -> numpy.typing.NDArray:
     """
     path = Path(input_path)
     full_path = path.resolve()
-    if not path.exists:
+    if not path.exists():
         raise FileNotFoundError(f"No file found: {full_path}")
     if not path.is_file():
         raise IsADirectoryError(
@@ -72,7 +73,7 @@ def open_file(input_path: os.PathLike) -> numpy.typing.NDArray:
         raise ValueError(f"Given file is neither a video nor an image: {full_path}")
 
 
-def open_path(input_path: os.PathLike) -> numpy.typing.NDArray:
+def open_path(input_path: str | os.PathLike) -> NDArray:
     """
     Opens either an image, a video, or a folder of these
     Returns a numpy array of the size (frames,height,width,3)
