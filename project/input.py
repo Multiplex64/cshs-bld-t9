@@ -61,9 +61,19 @@ def open_image(file_path, limit=50) -> list:
         for file in files:
             with Image.open(file) as img:
                 if img.format != expected_format:
-                    raise ValueError("Format of files do not match")
+                    raise ValueError(
+                        "Dimensions of files do not match."
+                        f"{files[0].resolve()} is {expected_format}, "
+                        f"but {file.resolve()} is {img.format}."
+                        "There may be other mismatches in this set, please verify."
+                    )
                 if img.size != expected_size:
-                    raise ValueError("Dimensions of files do not match")
+                    raise ValueError(
+                        "Dimensions of files do not match."
+                        f"{files[0].resolve()} is {expected_size[0]}x{expected_size[1]}, "
+                        f"but {file.resolve()} is {img.size[0]}x{img.size[1]}."
+                        "There may be other mismatches in this set, please verify."
+                    )
         """
         # TODO: Select images up to the limit
         """
