@@ -6,6 +6,16 @@ import numpy
 from numpy.typing import NDArray
 
 
+def process_frames_builtin(
+    frames: NDArray[numpy.uint8], mode:str = "median"
+) -> NDArray[numpy.uint8]:
+    """
+    Takes a (frames,height,width,3) numpy array
+    and applies a selectable combination algorithm for all the frames
+
+    TODO: Apply the function callable to each pixel
+    """
+
 def process_frames_custom(
     frames: NDArray[numpy.uint8], function: Callable
 ) -> NDArray[numpy.uint8]:
@@ -18,7 +28,7 @@ def process_frames_custom(
     ((r,g,b),(r,g,b),(r,g,b),(r,g,b)) [in a numpy array for efficiency]
     where each list item is a corresponding pixel from each frame.
     the callable should output a single 1d (r,g,b) array
-    which sould be converted to a (height,width,3) array.
+    which should be converted to a (height,width,3) array.
 
     TODO: Apply the function callable to each pixel
     """
