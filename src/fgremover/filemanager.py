@@ -8,7 +8,7 @@ import cv2
 import numpy
 from numpy.typing import NDArray
 
-__all__ = ["load_file", "load_path"]
+__all__ = ["export_file", "load_file", "load_path"]
 
 logger = logging.getLogger(__name__)
 
