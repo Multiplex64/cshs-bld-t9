@@ -121,10 +121,33 @@ def load_path(input_path: str | os.PathLike) -> NDArray[numpy.uint8]:
         raise FileNotFoundError(f"No file or directory found: {full_path}")
 
 
-def export_file(data: NDArray[numpy.uint8], input_path: str | os.PathLike) -> None:
+def export_file(
+    image: NDArray[numpy.uint8],
+    input_path: str | os.PathLike,
+    overwrite: bool = True,
+) -> None:
     """
     Takes the processed array create by the processor and puts it into a file
     Input array is formatted like (height,width,3) representing a singular output image/frame
     This function puts that data into a file on the user's computer
     """
     path = Path(input_path)
+    full_path = path.resolve()
+    if image.ndim != 3 or image.shape[2] != 3 or image.size == 0:
+        raise ValueError(
+            f"Expected a non-empty array of shape (height, width, 3), got {image.shape}"
+        )
+    if image.dtype != numpy.uint8:
+        raise ValueError(f"Expected array dtype uint8, got {image.dtype}")
+    if path.is_dir():
+        raise IsADirectoryError(
+            f"Expected a file path but got a directory: {full_path}"
+        )
+    if path.exists() and not overwrite:
+        raise FileExistsError(f"File already exists: {full_path}")
+    if not path.suffix or not cv2.haveImageWriter(str(path)):
+        raise ValueError(f"Unsupported or missing image file extension: {full_path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    if not cv2.imwrite(str(path), image):
+        raise OSError(f"Failed to write image to: {full_path}")

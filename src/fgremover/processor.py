@@ -7,7 +7,7 @@ from numpy.typing import NDArray
 
 
 def process_frames_builtin(
-    frames: NDArray[numpy.uint8], mode:str = "median"
+    frames: NDArray[numpy.uint8], mode: str = "median"
 ) -> NDArray[numpy.uint8]:
     """
     Takes a (frames,height,width,3) numpy array
@@ -15,6 +15,16 @@ def process_frames_builtin(
 
     TODO: Apply the function callable to each pixel
     """
+    match mode.lower():
+        case "median":
+            return numpy.median(frames, axis=0).astype(numpy.uint8)
+        case "mean":
+            return numpy.mean(frames, axis=0).astype(numpy.uint8)
+        case e:
+            raise ValueError(
+                f"The processing mode must be a string with one of the following values: 'mean', or 'median'. The following input did not match:{e}"
+            )
+
 
 def process_frames_custom(
     frames: NDArray[numpy.uint8], function: Callable
@@ -24,7 +34,7 @@ def process_frames_custom(
     it should be rearranged into something similar to (pixels,frame,3)
     so the 'function' callable can be used to apply an affect on each pixel.
 
-    This callable should take in an input similar to 
+    This callable should take in an input similar to
     ((r,g,b),(r,g,b),(r,g,b),(r,g,b)) [in a numpy array for efficiency]
     where each list item is a corresponding pixel from each frame.
     the callable should output a single 1d (r,g,b) array
@@ -32,3 +42,4 @@ def process_frames_custom(
 
     TODO: Apply the function callable to each pixel
     """
+    raise NotImplementedError
