@@ -98,10 +98,6 @@ def open_image(file_path: str, limit=50) -> list:
             frames.append(load_img_array(file))
     elif path.is_file():
         if is_video_mime(file_path):
-            """
-            TODO: Open the video and extract frames (cap at the limit amount, space out the frames if limited)
-            TODO: Convert selected frames into 3d numpy lists and add to frames list
-            """
             raise NotImplementedError("Videos are not supported yet...")
         else:
             # Detect animated images like .gif
