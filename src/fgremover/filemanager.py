@@ -27,7 +27,7 @@ def load_image(input_path: str | os.PathLike) -> NDArray[numpy.uint8] | None:
     return numpy.expand_dims(img, axis=0).astype(numpy.uint8, copy=False)
 
 
-def load_video(input_path: str | os.PathLike) -> NDArray[numpy.uint8] | None:
+def load_video(input_path: str | os.PathLike, max_frames:int = 100) -> NDArray[numpy.uint8] | None:
     """
     Verifies whether a video file can be processed by cv2,
     if so it gets the data and returns it as a numpy array
@@ -37,6 +37,7 @@ def load_video(input_path: str | os.PathLike) -> NDArray[numpy.uint8] | None:
         return None
     cap = cv2.VideoCapture(str(path))
     frames: list[NDArray] = []
+    "TODO: Put frame limit"
     try:
         if not cap.isOpened():
             return None
@@ -77,7 +78,7 @@ def load_file(input_path: str | os.PathLike) -> NDArray[numpy.uint8]:
     raise ValueError(f"Given file is neither a video nor an image: {full_path}")
 
 
-def load_path(input_path: str | os.PathLike) -> NDArray[numpy.uint8]:
+def load_path(input_path: str | os.PathLike, max_frames = 100) -> NDArray[numpy.uint8]:
     """
     Opens either an image, a video, or a folder of these,
     returns a numpy array of the size (frames,height,width,3)
@@ -94,6 +95,7 @@ def load_path(input_path: str | os.PathLike) -> NDArray[numpy.uint8]:
             for f in sorted(path.iterdir())
             if f.is_file() and not f.name.startswith(".")
         ]
+        "TODO: put limiter on number of files processed"
         output = []
         # Open a collection of files in the given directory
         for file in files:
