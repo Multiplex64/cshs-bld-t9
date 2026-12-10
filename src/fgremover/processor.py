@@ -12,8 +12,6 @@ def process_frames_builtin(
     """
     Takes a (frames,height,width,3) numpy array
     and applies a selectable combination algorithm for all the frames
-
-    TODO: Apply the function callable to each pixel
     """
     match mode.lower():
         case "median":
